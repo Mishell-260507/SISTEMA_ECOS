@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alertas registradas | ECOS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #26352d;
+        }
+
+        header {
+            background: #174c38;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        header p {
+            color: #d5e6dc;
+            margin-bottom: 0;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, .06);
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h2 {
+            color: #174c38;
+        }
+
+        .search {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            padding: 11px;
+            border: 1px solid #d5ded8;
+            border-radius: 7px;
+            min-width: 230px;
+        }
+
+        button,
+        .new {
+            background: #176343;
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e8eeea;
+            font-size: 14px;
+        }
+
+        th {
+            background: #edf4ef;
+            color: #174c38;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #718078;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #176343;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    {% include "dashboard/partials/menu.html" %}
+    <header class="ecos-header">
+        <h1>ECOS | Gestión Territorial</h1>
+        <p>Consulta y seguimiento de alertas territoriales</p>
+    </header>
+
+    <main>
+        <section class="panel">
+
+            <div class="top">
+                <div>
+                    <h2>Alertas registradas</h2>
+                    <p>Consulta los registros almacenados en el sistema.</p>
+                </div>
+
+                <a class="new" href="{% url 'registrar_alerta' %}">
+                    + Nueva alerta
+                </a>
+            </div>
+
+
+            <form method="GET" class="search">
+
+                <input type="text" name="buscar" value="{{ busqueda }}" placeholder="Buscar código o descripción...">
+
+                <select name="comunidad">
+                    <option value="">Todas las comunidades</option>
+
+                    {% for comunidad in comunidades %}
+                    <option value="{{ comunidad.id }}" {% if comunidad_seleccionada == comunidad.id %}
+                        selected="selected" {% endif %}>
+                        {{ comunidad.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select name="estado">
+                    <option value="">Todos los estados</option>
+
+                    {% for valor, nombre in estados %}
+                    <option value="{{ valor }}" {% if estado_seleccionado == valor %} selected {% endif %}>
+                        {{ nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select name="tipo">
+                    <option value="">Todos los tipos</option>
+                    {% for valor, nombre in tipos %}
+                    <option value="{{ valor }}" {% if tipo_seleccionado == valor %} selected {% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+
+                <input type="date" name="fecha_desde" value="{{ fecha_desde }}" title="Desde">
+                <input type="date" name="fecha_hasta" value="{{ fecha_hasta }}" title="Hasta">
+
+                <button type="submit">Filtrar</button>
+
+                <a class="new" href="{% url 'listar_alertas' %}">
+                    Limpiar
+                </a>
+
+                <a class="new" href="{% url 'exportar_alertas' 'csv' %}?buscar={{ busqueda|urlencode }}&comunidad={{ comunidad_seleccionada|default:'' }}&estado={{ estado_seleccionado|default:'' }}&tipo={{ tipo_seleccionado|default:'' }}&fecha_desde={{ fecha_desde|default:'' }}&fecha_hasta={{ fecha_hasta|default:'' }}">
+                    Exportar CSV
+                </a>
+
+                <a class="new" href="{% url 'exportar_alertas' 'xlsx' %}?buscar={{ busqueda|urlencode }}&comunidad={{ comunidad_seleccionada|default:'' }}&estado={{ estado_seleccionado|default:'' }}&tipo={{ tipo_seleccionado|default:'' }}&fecha_desde={{ fecha_desde|default:'' }}&fecha_hasta={{ fecha_hasta|default:'' }}">
+                    Exportar Excel
+                </a>
+            </form>
+
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Tipo</th>
+                            <th>Comunidad</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Fuente</th>
+                            <th>Datos adicionales</th>
+                            <th>Evidencia</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for alerta in alertas %}
+                        <tr>
+                            <td>{{ alerta.codigo }}</td>
+                            <td>{{ alerta.get_tipo_display }}</td>
+                            <td>
+                                {% if alerta.comunidad_relacionada %}
+                                {{ alerta.comunidad_relacionada.nombre }}
+                                {% else %}
+                                {{ alerta.comunidad }}
+                                {% endif %}
+                            </td>
+                            <td>{{ alerta.fecha_reporte|date:"d/m/Y" }}</td>
+                            <td>{{ alerta.get_estado_display }}</td>
+                            <td>{{ alerta.get_fuente_display }}</td>
+                            <td>
+                                {% if alerta.datos_adicionales %}
+                                    {% for clave, contenido in alerta.datos_adicionales.items %}
+                                    <div><strong>{{ clave|title }}:</strong> {{ contenido }}</div>
+                                    {% endfor %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if alerta.evidencia_archivo %}
+                                <a href="{{ alerta.evidencia_archivo.url }}" target="_blank">Ver evidencia</a>
+                                {% else %}
+                                Sin adjunto
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'editar_alerta' alerta.id %}">Editar</a>
+                                <form method="POST" action="{% url 'eliminar_alerta' alerta.id %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" onclick="return confirm('¿Eliminar esta alerta?');" style="border:none; background:none; color:red; cursor:pointer;">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="empty">
+                                No se encontraron alertas registradas.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <a href="/" class="back">← Volver al dashboard</a>
+
+        </section>
+    </main>
+
+</body>
+
+</html>

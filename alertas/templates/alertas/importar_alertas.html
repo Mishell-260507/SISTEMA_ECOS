@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Importar información | ECOS</title>
+    <style>
+        body { margin:0; }
+        .import-layout { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,.75fr); gap:22px; align-items:start; }
+        .import-card, .guide-card { padding:26px; }
+        .import-card h2, .guide-card h3 { margin:0 0 8px; color:#174c38; }
+        .intro { margin:0 0 22px;color:#718078;font-size:14px; }
+        .drop-zone { min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;border:2px dashed #b8cdc1;border-radius:12px;background:#f8fbf9;text-align:center;transition:.2s; }
+        .drop-zone.dragover { border-color:#287653;background:#edf5f0; }
+        .drop-icon { width:54px;height:54px;display:grid;place-items:center;border-radius:14px;background:#e1eee7;font-size:25px; }
+        .drop-zone strong { color:#174c38;font-size:15px; }
+        .drop-zone span { color:#7b8981;font-size:12px; }
+        input[type="file"] { width:100%;margin-top:14px;padding:12px;border:1px solid #d5ded8;border-radius:8px;background:white; }
+        .form-actions { display:flex;align-items:center;gap:10px;margin-top:14px; }
+        .message { margin:0 0 14px;padding:12px 14px;border-radius:8px;font-size:13px; }
+        .success { background:#e3f5e9;color:#176343; }.warning { background:#fff4d6;color:#7a5b00; }.error { background:#fde8e7;color:#a12622; }
+        .guide-list { display:grid;gap:10px;margin:14px 0 20px; }.guide-item { display:flex;gap:10px;align-items:flex-start;padding:11px;border-radius:9px;background:#f7faf8;border:1px solid #edf1ee; }
+        .guide-number { width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;background:#287653;color:white;font-size:11px;font-weight:bold; }
+        .guide-item strong { display:block;font-size:13px; }.guide-item span { color:#718078;font-size:12px;line-height:1.45; }
+        .fields-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px; }
+        .field-chip { padding:9px 10px;border-radius:8px;background:#edf4ef;color:#355143;font-size:12px; }.field-chip code { color:#174c38;font-weight:700; }
+        .table-wrap { margin-top:14px;border:1px solid #edf1ee;border-radius:10px;overflow:hidden; }
+        table { width:100%;border-collapse:collapse;font-size:12px; }th,td { padding:9px;border-bottom:1px solid #edf1ee;text-align:left;}th{background:#f6f9f7;color:#5d6d64;}tr:last-child td{border-bottom:0;}code{color:#174c38;font-weight:700;}
+        .back-link { display:inline-flex;margin-top:16px;color:#176343;text-decoration:none;font-size:13px;font-weight:bold; }
+        @media (max-width:1050px){.import-layout{grid-template-columns:1fr}.guide-card{order:2}}
+        @media (max-width:600px){.import-card,.guide-card{padding:18px}.fields-grid{grid-template-columns:1fr}.form-actions{align-items:stretch;flex-direction:column}.ecos-header{padding-left:64px!important}.ecos-main{padding:0 14px!important}}
+    </style>
+</head>
+<body>
+    {% include "dashboard/partials/menu.html" %}
+
+    <header class="ecos-header">
+        <h1>ECOS | Importar información</h1>
+        <p>Carga masiva de alertas desde archivos Excel o CSV</p>
+    </header>
+
+    <main class="ecos-main">
+        {% if messages %}
+            {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+        {% endif %}
+
+        <div class="import-layout">
+            <section class="ecos-card import-card">
+                <h2>Importar alertas desde CSV o Excel</h2>
+                <p class="intro">Seleccione un archivo exportado de KoboToolbox o preparado en Excel. Los registros incompletos pueden importarse con valores predeterminados.</p>
+
+                <form method="POST" enctype="multipart/form-data" id="formImportacion">
+                    {% csrf_token %}
+                    <label for="archivo" class="drop-zone" id="dropZone">
+                        <span class="drop-icon">⇧</span>
+                        <strong>Arrastre el archivo aquí</strong>
+                        <span>o seleccione un archivo .CSV o .XLSX</span>
+                    </label>
+                    <input id="archivo" type="file" name="archivo" accept=".csv,.xlsx" required>
+                    <div class="form-actions">
+                        <button type="submit" class="ecos-btn">Importar archivo</button>
+                        <a href="{% url 'plantilla_kobo' %}" class="ecos-btn ecos-btn-secondary">Descargar XLSForm Kobo</a>
+                    </div>
+                </form>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Campo principal</th><th>Ejemplo</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>codigo</code></td><td>ALT-001</td></tr>
+                            <tr><td><code>tipo</code></td><td>mineria / tala / contaminacion</td></tr>
+                            <tr><td><code>fecha_reporte</code></td><td>2026-12-04</td></tr>
+                            <tr><td><code>descripcion</code></td><td>Incidencia reportada</td></tr>
+                            <tr><td><code>comunidad_id</code> o <code>comunidad</code></td><td>1 o Nueva Yarina</td></tr>
+                            <tr><td><code>latitud</code>, <code>longitud</code></td><td>-2.1234567, -76.1234567</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside class="ecos-card guide-card">
+                <h3>Proceso de carga</h3>
+                <div class="guide-list">
+                    <div class="guide-item"><span class="guide-number">1</span><div><strong>Prepare el archivo</strong><span>Use Excel o exporte los datos desde KoboToolbox.</span></div></div>
+                    <div class="guide-item"><span class="guide-number">2</span><div><strong>Revise las columnas</strong><span>Los nombres pueden coincidir con los campos básicos o Kobo.</span></div></div>
+                    <div class="guide-item"><span class="guide-number">3</span><div><strong>Importe y revise</strong><span>Los duplicados se omiten y los campos vacíos reciben valores seguros.</span></div></div>
+                </div>
+
+                <h3>Campos adicionales</h3>
+                <div class="fields-grid">
+                    <span class="field-chip"><code>territorio</code></span><span class="field-chip"><code>provincia</code></span>
+                    <span class="field-chip"><code>personas_afectadas</code></span><span class="field-chip"><code>riesgo_para_comunidad</code></span>
+                    <span class="field-chip"><code>acciones_tomadas</code></span><span class="field-chip"><code>consentimiento</code></span>
+                </div>
+
+                <a class="back-link" href="{% url 'listar_alertas' %}">← Volver a alertas</a>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        const zona = document.getElementById('dropZone');
+        const entrada = document.getElementById('archivo');
+
+        ['dragenter','dragover'].forEach(nombre => zona.addEventListener(nombre, evento => {
+            evento.preventDefault();
+            zona.classList.add('dragover');
+        }));
+
+        ['dragleave','drop'].forEach(nombre => zona.addEventListener(nombre, () => zona.classList.remove('dragover')));
+
+        zona.addEventListener('drop', evento => {
+            evento.preventDefault();
+            if (evento.dataTransfer.files.length) entrada.files = evento.dataTransfer.files;
+        });
+    </script>
+</body>
+</html>

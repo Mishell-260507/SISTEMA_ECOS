@@ -1,0 +1,14 @@
+﻿venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+staticfiles/
+db.sqlite3
+*.sqlite3
+.env
+.env.*
+response*.txt
+.vscode/
+.idea/

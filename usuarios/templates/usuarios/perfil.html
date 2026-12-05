@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi perfil | ECOS</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #f3f6f4; color: #26352d; }
+        main { max-width: 700px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; }
+        h1 { color: #174c38; }
+        a { color: #176343; }
+    </style>
+</head>
+<body>
+    {% include "dashboard/partials/menu.html" %}
+    <main>
+        <h1>Mi perfil</h1>
+        <p><strong>Usuario:</strong> {{ user.username }}</p>
+        <p><strong>Nombre:</strong> {{ user.get_full_name|default:"Sin nombre" }}</p>
+        <p><strong>Correo:</strong> {{ user.email|default:"Sin correo" }}</p>
+        <p><strong>Rol:</strong> {% for grupo in user.groups.all %}{{ grupo.name }}{% empty %}Sin rol{% endfor %}</p>
+        <a href="/">← Volver al dashboard</a>
+    </main>
+</body>
+</html>

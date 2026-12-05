@@ -1,0 +1,130 @@
+/* ECOS - Sistema visual compartido */
+:root {
+    --ecos-green-950: #12372a;
+    --ecos-green-900: #174c38;
+    --ecos-green-700: #287653;
+    --ecos-bg: #eff4f1;
+    --ecos-text: #26352d;
+    --ecos-muted: #748278;
+    --ecos-border: #dde6e0;
+}
+
+* { box-sizing: border-box; }
+
+body.ecos-page {
+    margin: 0 0 0 260px;
+    background: #eff4f1;
+    color: var(--ecos-text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+}
+
+.ecos-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1000;
+    width: 260px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 20px 14px 14px;
+    background: linear-gradient(180deg, #12372a, #1b5942);
+    color: white;
+    box-shadow: 8px 0 24px rgba(12,53,39,.10);
+}
+
+.ecos-brand-wrap { display:flex; align-items:center; gap:10px; padding:2px 9px 20px; }
+.ecos-brand-mark { width:40px; height:40px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.14); border-radius:11px; background:rgba(255,255,255,.08); font-size:21px; }
+.ecos-brand { font-size:20px; font-weight:800; }
+.ecos-subtitle { margin-top:2px; color:#bdd2c7; font-size:8px; letter-spacing:1.2px; }
+.ecos-menu-title { margin:10px 9px 6px; color:#9fbcae; font-size:9px; font-weight:800; text-transform:uppercase; }
+
+.ecos-sidebar a {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-height:42px;
+    height:42px;
+    margin:2px 0;
+    padding:9px 11px;
+    border:1px solid transparent;
+    border-radius:8px;
+    color:#edf6f1;
+    text-decoration:none;
+    font-size:12px;
+}
+.ecos-sidebar a:hover { background:rgba(255,255,255,.08); }
+.ecos-sidebar .ecos-active { background:linear-gradient(90deg,#2d7655,#286648); border-color:rgba(255,255,255,.08); font-weight:700; }
+.ecos-menu-icon { width:18px; text-align:center; }
+.ecos-account { margin-top:auto; }
+.ecos-mobile-toggle { display:none; }
+
+.ecos-header {
+    min-height:72px;
+    display:flex;
+    align-items:center;
+    padding:14px 28px;
+    background:linear-gradient(110deg,#123a2b,#246449);
+    color:white;
+    box-shadow:0 5px 16px rgba(16,56,43,.10);
+}
+.ecos-header h1 { margin:0 0 3px; font-size:20px; }
+.ecos-header p { margin:0; color:#d9e8df; font-size:11px; }
+
+.ecos-main { max-width:1280px; margin:20px auto; padding:0 20px; }
+.ecos-card, .panel, .tabla, .card, .seccion { border:1px solid var(--ecos-border); border-radius:12px; background:white; box-shadow:0 6px 18px rgba(31,76,58,.055); }
+.ecos-main h2, .ecos-main h3 { color:#174c38; }
+
+.ecos-main input, .ecos-main select, .ecos-main textarea {
+    min-height:38px;
+    padding:9px 11px;
+    border:1px solid #cedbd4;
+    border-radius:7px;
+    background:white;
+    color:var(--ecos-text);
+    font-size:12px;
+}
+.ecos-main input[type="checkbox"], .ecos-main input[type="radio"] { width:14px; min-height:14px; height:14px; accent-color:#287653; }
+.ecos-main textarea { min-height:90px; }
+.ecos-main input:focus, .ecos-main select:focus, .ecos-main textarea:focus { outline:none; border-color:#287653; box-shadow:0 0 0 3px rgba(40,118,83,.10); }
+.ecos-main button, .ecos-main .ecos-btn, .ecos-main .boton, .ecos-main .new, .ecos-main .button { min-height:38px; height:38px; padding:8px 13px; border:0; border-radius:7px; background:#287653; color:white; text-decoration:none; font-size:11px; font-weight:700; cursor:pointer; }
+.ecos-main .ecos-btn-secondary { background:#edf4ef; color:#174c38; border:1px solid #d5e3da; }
+
+.table-container, .tabla-contenedor, .ecos-table-wrap { border:1px solid #edf1ee; border-radius:9px; overflow-x:auto; background:white; }
+.ecos-table { min-width:720px; width:100%; border-collapse:collapse; }
+.ecos-table th, .ecos-table td, table th, table td { padding:9px 10px; border-bottom:1px solid #edf1ee; text-align:left; font-size:11px; }
+.ecos-table th, table th { height:38px; background:#f3f7f5; color:#52675b; }
+.ecos-table td, table td { height:42px; }
+.ecos-table tbody tr:hover, table tbody tr:hover { background:#fafcfb; }
+
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.field { display:flex; flex-direction:column; gap:5px; }
+.field label { color:#355143; font-size:12px; font-weight:700; }
+.full { grid-column:1/-1; }
+
+.comunidad-hero { min-height:92px; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:14px; padding:18px 22px; border-radius:11px; background:linear-gradient(135deg,#174c38,#287653); color:white; }
+.comunidad-hero h2 { margin:0 0 5px; color:white; font-size:22px; }
+.comunidad-hero p { margin:0; color:#d8e7df; }
+
+.search, .filtros { display:flex; align-items:center; gap:7px; }
+.search input { min-width:210px; }
+.search select { min-width:150px; }
+
+@media(max-width:900px) {
+    body.ecos-page { margin:0; }
+    .ecos-sidebar { width:220px; transform:translateX(-100%); transition:.2s; }
+    body.ecos-menu-open .ecos-sidebar { transform:translateX(0); }
+    .ecos-mobile-toggle { position:fixed; z-index:1100; top:10px; left:10px; width:40px; height:40px; display:grid; place-items:center; border:0; border-radius:8px; background:white; color:#174c38; box-shadow:0 6px 18px rgba(31,76,58,.12); }
+}
+
+@media(max-width:700px) {
+    .ecos-header { min-height:64px; padding:12px 12px 12px 64px; }
+    .ecos-header h1 { font-size:15px; }
+    .ecos-header p { font-size:9px; }
+    .ecos-main { margin:10px auto; padding:0 10px; }
+    .form-grid { grid-template-columns:1fr; }
+    .full { grid-column:auto; }
+    .filtros, .search { align-items:stretch; flex-direction:column; }
+    .search input, .search select { width:100%; min-width:0; }
+}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidades | ECOS</title>
+    <style>
+        body {
+            margin: 0;
+        }
+
+        .comunidad-hero {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 26px 28px;
+            background: linear-gradient(135deg, #174c38, #287653);
+            border-radius: 14px;
+            color: white;
+            box-shadow: 0 10px 28px rgba(23, 76, 56, .12);
+        }
+
+        .comunidad-hero h2 {
+            margin: 0 0 6px;
+            color: white;
+            font-size: 26px;
+        }
+
+        .comunidad-hero p {
+            margin: 0;
+            color: #d8e7df
+        }
+
+        .hero-meta {
+            min-width: 150px;
+            padding: 15px 18px;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .hero-meta span {
+            display: block;
+            color: #d8e7df;
+            font-size: 11px;
+            text-transform: uppercase
+        }
+
+        .hero-meta strong {
+            display: block;
+            margin-top: 3px;
+            font-size: 28px
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: minmax(260px, 1fr) 170px auto auto;
+            gap: 10px;
+            margin-bottom: 18px
+        }
+
+        .filtros input,
+        .filtros select {
+            min-height: 42px
+        }
+
+        .filtros .ecos-btn {
+            text-decoration: none
+        }
+
+        .mensaje-local {
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            background: #e3f5e9;
+            color: #176343;
+            border-left: 4px solid #287653
+        }
+
+        .tabla-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 13px
+        }
+
+        .tabla-header h3 {
+            margin: 0;
+            color: #174c38
+        }
+
+        .contador {
+            padding: 6px 9px;
+            border-radius: 999px;
+            background: #edf4ef;
+            color: #287653;
+            font-size: 12px;
+            font-weight: bold
+        }
+
+        .estado {
+            display: inline-flex;
+            min-height: 25px;
+            align-items: center;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #e4f2e9;
+            color: #28734c;
+            font-size: 12px;
+            font-weight: bold
+        }
+
+        .estado.inactiva {
+            background: #fbe9e7;
+            color: #a33c32
+        }
+
+        .acciones-comunidad {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .accion {
+            min-height: 34px !important;
+            padding: 8px 10px !important;
+            font-size: 12px !important
+        }
+
+        .accion-editar {
+            background: #edf4ef !important;
+            color: #216044 !important;
+            border: 1px solid #d5e3da !important
+        }
+
+        .accion-desactivar {
+            background: #fde9e7 !important;
+            color: #a33c32 !important;
+            border: 1px solid #f1cbc5 !important
+        }
+
+        .accion-activar {
+            background: #e4f2e9 !important;
+            color: #28734c !important;
+            border: 1px solid #cce3d4 !important
+        }
+
+        @media (max-width: 1100px) {
+            .filtros {
+                grid-template-columns: minmax(220px, 1fr) 150px auto
+            }
+
+            .filtros .limpiar {
+                grid-column: auto
+            }
+        }
+
+        @media (max-width: 700px) {
+            .comunidad-hero {
+                align-items: flex-start;
+                flex-direction: column
+            }
+
+            .hero-meta {
+                width: 100%
+            }
+
+            .filtros {
+                grid-template-columns: 1fr
+            }
+
+            .ecos-main {
+                padding: 0 12px
+            }
+
+            .ecos-header {
+                padding-left: 64px !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include "dashboard/partials/menu.html" %}
+
+    <header class="ecos-header">
+        <h1>ECOS | Gestión Territorial</h1>
+        <p>Administración de comunidades y territorios</p>
+    </header>
+
+    <main class="ecos-main">
+        <section class="comunidad-hero">
+            <div>
+                <h2>Comunidades registradas</h2>
+                <p>Gestiona información territorial, estado y participación comunitaria.</p>
+            </div>
+            <div class="hero-meta">
+                <span>Total</span>
+                <strong>{{ total_comunidades }}</strong>
+            </div>
+        </section>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mensaje-local">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <section class="ecos-card" style="padding:22px">
+            <div class="tabla-header">
+                <h3>Directorio territorial</h3>
+                <span class="contador">{{ comunidades|length }} resultado(s)</span>
+            </div>
+
+            <form method="GET" class="filtros">
+                <input type="text" name="buscar" value="{{ busqueda }}" placeholder="Buscar comunidad, proyecto o provincia">
+                <select name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="activas" {% if estado_seleccionado == 'activas' %}selected{% endif %}>Activas</option>
+                    <option value="inactivas" {% if estado_seleccionado == 'inactivas' %}selected{% endif %}>Inactivas</option>
+                </select>
+                <button type="submit" class="ecos-btn">Filtrar</button>
+                <a href="{% url 'listar_comunidades' %}" class="ecos-btn ecos-btn-secondary limpiar">Limpiar</a>
+            </form>
+
+            <div class="ecos-actions" style="justify-content:flex-end;margin-bottom:14px">
+                <a href="{% url 'registrar_comunidad' %}" class="ecos-btn">＋ Registrar comunidad</a>
+            </div>
+
+            <div class="ecos-table-wrap">
+                <table class="ecos-table">
+                    <thead>
+                        <tr>
+                            <th>Comunidad</th>
+                            <th>Pueblo indígena</th>
+                            <th>Proyecto</th>
+                            <th>Federación</th>
+                            <th>Provincia</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comunidad in comunidades %}
+                        <tr>
+                            <td><strong>{{ comunidad.nombre }}</strong></td>
+                            <td>{{ comunidad.get_pueblo_indigena_display }}</td>
+                            <td>{{ comunidad.proyecto }}</td>
+                            <td>{{ comunidad.federacion }}</td>
+                            <td>{{ comunidad.provincia }}</td>
+                            <td>
+                                {% if comunidad.activa %}
+                                <span class="estado">Activa</span>
+                                {% else %}
+                                <span class="estado inactiva">Inactiva</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="acciones-comunidad">
+                                    <a href="{% url 'editar_comunidad' comunidad.id %}" class="ecos-btn accion accion-editar">
+                                        Editar
+                                    </a>
+                                    <form method="POST" action="{% url 'cambiar_estado_comunidad' comunidad.id %}">
+                                        {% csrf_token %}
+                                        {% if comunidad.activa %}
+                                        <button type="submit" class="ecos-btn accion accion-desactivar">
+                                            Desactivar
+                                        </button>
+                                        {% else %}
+                                        <button type="submit" class="ecos-btn accion accion-activar">
+                                            Activar
+                                        </button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align:center;padding:30px;color:#718078">
+                                No hay comunidades registradas.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

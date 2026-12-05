@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar comunidad | ECOS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #26352d;
+        }
+
+        header {
+            background: #174b38;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #d5e5dc;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        .encabezado {
+            margin-bottom: 25px;
+        }
+
+        .encabezado h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .encabezado p {
+            color: #718078;
+        }
+
+        .formulario {
+            background: white;
+            padding: 30px;
+            border: 1px solid #e5ebe7;
+            border-radius: 12px;
+        }
+
+        .campo {
+            margin-bottom: 20px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .campo input,
+        .campo select,
+        .campo textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce4df;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .campo input:focus,
+        .campo select:focus,
+        .campo textarea:focus {
+            border-color: #438765;
+        }
+
+        .campo textarea {
+            resize: vertical;
+        }
+
+        .campo input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .errorlist {
+            color: #b42318;
+            font-size: 13px;
+            margin-top: 6px;
+            list-style: none;
+        }
+
+        .mensaje {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .mensaje.success {
+            background: #e4f2e9;
+            color: #28734c;
+        }
+
+        .mensaje.error {
+            background: #fbe9e7;
+            color: #a33c32;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .boton {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .guardar {
+            background: #174b38;
+            color: white;
+        }
+
+        .guardar:hover {
+            background: #226247;
+        }
+
+        .cancelar {
+            background: #edf1ee;
+            color: #405047;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #829087;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .formulario {
+                padding: 20px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "dashboard/partials/menu.html" %}
+
+    <header>
+        <h1>ECOS | Gestión Territorial</h1>
+        <p>Registro de nuevas comunidades</p>
+    </header>
+
+    <main>
+
+        <section class="encabezado">
+            <h2>Registrar comunidad</h2>
+            <p>Completa los siguientes datos para incorporar una comunidad al sistema.</p>
+        </section>
+
+        <section class="formulario">
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="mensaje {{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for campo in formulario %}
+                <div class="campo">
+
+                    {% if campo.name == 'activa' %}
+                    <label>
+                        {{ campo }}
+                        {{ campo.label }}
+                    </label>
+                    {% else %}
+                    <label for="{{ campo.id_for_label }}">
+                        {{ campo.label }}
+                    </label>
+                    {{ campo }}
+                    {% endif %}
+
+                    {{ campo.errors }}
+
+                </div>
+                {% endfor %}
+
+                <div class="acciones">
+                    <button type="submit" class="boton guardar">
+                        Guardar comunidad
+                    </button>
+
+                    <a href="{% url 'listar_comunidades' %}" class="boton cancelar">
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer>
+        ECOS - Sistema de Gestión de Información Territorial
+    </footer>
+
+</body>
+
+</html>

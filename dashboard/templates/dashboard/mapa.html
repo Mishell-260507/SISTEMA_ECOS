@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Territorial | ECOS</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { width:100%; height:100%; }
+        body { margin:0; overflow:hidden; font-family:"Segoe UI",Arial,sans-serif; background:#edf2ef; color:#26352d; }
+        .topbar { position:fixed;z-index:1200;top:0;left:260px;right:0;height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(255,255,255,.97);border-bottom:1px solid #dfe6e2; }
+        .topbar h1 { margin:0;font-size:23px;color:#26352d }.topbar-actions{display:flex;align-items:center;gap:12px}.search-wrap{position:relative}.search-wrap input{width:270px;height:42px;padding:0 42px 0 14px;border:1px solid #ccd7d1;border-radius:9px;outline:none}.search-wrap span{position:absolute;right:13px;top:10px;color:#718078}.notification{position:relative;width:38px;height:38px;display:grid;place-items:center;border:1px solid #edf0ee;border-radius:50%;background:white}.notification i{position:absolute;right:8px;top:7px;width:7px;height:7px;border-radius:50%;background:#ef4d45;border:2px solid white}.profile-mini{display:flex;align-items:center;gap:8px;font-size:13px}.avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#174c38;color:white;font-weight:bold}
+        .ecos-sidebar { z-index:1300!important }.ecos-account{margin-top:auto}
+        .map-stage { position:fixed!important;inset:74px 0 0 260px!important;height:auto!important;margin:0!important;padding:0!important;max-width:none!important }.map-card{width:100%;height:100%;border:0;border-radius:0!important;padding:0!important;box-shadow:none!important}.filters-panel{position:absolute;z-index:800;top:15px;left:15px;width:250px;padding:16px;border:1px solid rgba(28,58,43,.10);border-radius:10px;background:rgba(255,255,255,.97);box-shadow:0 8px 22px rgba(31,76,58,.16)}.filters-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.filters-title strong{font-size:12px;letter-spacing:.5px}.filters-panel label{display:block;margin:10px 0 6px;font-size:13px;font-weight:700}.check-list{display:grid;gap:7px}.check-list label{display:flex;align-items:center;gap:7px;margin:0;font-weight:500}.check-list input{width:14px;height:14px}.filters-panel select{width:100%;height:38px;padding:0 9px;border:1px solid #d8e1dc;border-radius:7px;background:white}.filter-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}.filter-actions button,.filter-actions a{height:38px!important;display:grid!important;place-items:center;border:0;border-radius:7px;background:#174c38!important;color:white!important;text-decoration:none;font-size:12px!important}
+        #mapa { width:100%!important;height:100%!important;border:0!important;border-radius:0!important }.leaflet-control-zoom{margin-top:20px!important;margin-right:18px!important;border:0!important;box-shadow:0 4px 14px rgba(23,76,56,.15)!important}.leaflet-control-zoom a{width:38px!important;height:38px!important;line-height:38px!important;color:#174c38!important;border:0!important}.leaflet-popup-content-wrapper{border-radius:9px!important;box-shadow:0 8px 22px rgba(31,76,58,.18)!important}.leaflet-popup-content{min-width:190px;margin:13px 15px!important;font-size:12px;line-height:1.55}.leaflet-popup-content strong{font-size:14px;color:#174c38}
+        .map-legend{position:absolute;z-index:800;left:15px;bottom:17px;width:250px;padding:15px 16px;border-radius:9px;background:rgba(255,255,255,.96);box-shadow:0 8px 22px rgba(31,76,58,.14)}.map-legend strong{display:block;margin-bottom:9px;font-size:11px}.legend-item{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:11px}.legend-dot{width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px white}.legend-dot.red{background:#ef3f3f}.legend-dot.amber{background:#f49b25}.legend-dot.blue{background:#2f73cf}
+        .current-location{position:absolute!important;z-index:800!important;right:16px!important;top:74px!important;width:38px!important;height:38px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:white!important;color:#174c38!important;box-shadow:0 5px 15px rgba(31,76,56,.15)!important;cursor:pointer!important}
+        @media(max-width:900px){body.ecos-page{margin:0}.topbar{left:0;height:64px;padding:0 58px 0 68px}.topbar h1{font-size:18px}.search-wrap{display:none}.profile-mini span{display:none}.map-stage{inset:64px 0 0 0!important}.filters-panel{top:10px;left:10px;width:220px}.map-legend{display:none}}
+        @media(max-width:600px){.topbar-actions .notification{display:none}.profile-mini{display:none}.filters-panel{top:8px;left:8px;width:205px}.filter-actions{grid-template-columns:1fr}}
+        .topbar{height:72px!important;padding:0 24px!important;box-shadow:0 2px 12px rgba(31,76,58,.06)}.topbar h1{font-size:22px!important}.search-wrap input{width:300px!important;height:40px!important;border-radius:8px!important;background:#fafbfa}.profile-mini{font-size:12px}.avatar{background:linear-gradient(135deg,#174c38,#287653)!important}
+        .ecos-sidebar{box-shadow:10px 0 26px rgba(12,53,39,.10)!important}.ecos-sidebar a{margin:3px 0!important;border-radius:8px!important}.ecos-sidebar .ecos-active{background:linear-gradient(90deg,#2c7655,#236348)!important}
+        .map-stage{inset:72px 0 0 260px!important}.filters-panel{top:18px!important;left:18px!important;width:238px!important;padding:15px!important;border-radius:10px!important;border:1px solid #e1e7e3!important;box-shadow:0 10px 28px rgba(31,76,58,.12)!important}.filters-title strong{font-size:11px!important}.filters-panel label{font-size:12px!important}.check-list{gap:6px!important}.check-list label{font-weight:500!important}.filter-actions{margin-top:12px!important}.filter-actions button,.filter-actions a{height:36px!important;font-size:11px!important}
+        .map-legend{left:18px!important;bottom:18px!important;width:238px!important;padding:13px!important;border:1px solid #e1e7e3!important;border-radius:9px!important}.legend-item{font-size:10px!important}.legend-dot{width:11px!important;height:11px!important}.leaflet-control-zoom{margin:18px 18px 0 0!important}.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important}
+        .filters-panel{width:220px!important;padding:12px!important}.filters-panel label{margin:7px 0 5px!important;font-size:11px!important}.check-list{gap:4px!important}.check-list label{font-size:10px!important}.check-list input{width:13px!important;height:13px!important}.filter-actions{grid-template-columns:1fr 1fr!important;gap:6px!important}.filter-actions button,.filter-actions a{height:34px!important;min-height:34px!important;font-size:10px!important}.map-legend{width:220px!important;padding:10px 12px!important}.legend-item{margin:4px 0!important;font-size:9px!important}
+    </style>
+</head>
+<body>
+    {% include "dashboard/partials/menu.html" %}
+
+    <header class="topbar"><h1>Mapa Territorial</h1><div class="topbar-actions"><div class="search-wrap"><input type="search" id="buscarMapa" placeholder="Search locations..."><span>⌕</span></div><div class="notification">♧<i></i></div><div class="profile-mini"><div class="avatar">{{ user.username|first|upper }}</div><span>{{ user.username }}⌄</span></div></div></header>
+
+    <main class="ecos-main map-stage">
+        <section class="ecos-card map-card">
+            <form method="GET" class="filters-panel">
+                <div class="filters-title"><strong>FILTROS</strong><a href="{% url 'mapa' %}" style="color:#174c38;text-decoration:none">↻</a></div>
+                <label>Estado</label><div class="check-list">{% for valor,nombre in estados %}<label><input type="checkbox" name="estado" value="{{ valor }}" {% if estado_seleccionado == valor %}checked{% endif %}>{{ nombre }}</label>{% endfor %}</div>
+                <label>Tipo de Alerta</label><div class="check-list">{% for valor,nombre in tipos %}<label><input type="checkbox" name="tipo" value="{{ valor }}" {% if tipo_seleccionado == valor %}checked{% endif %}>{{ nombre }}</label>{% endfor %}</div>
+                <div class="filter-actions"><button type="submit">Aplicar filtros</button><a href="{% url 'mapa' %}">Limpiar</a></div>
+            </form>
+
+            <div id="mapa"></div>
+
+            <button type="button" class="current-location" id="ubicacionActual" title="Mi ubicación">◎</button>
+
+            <div class="map-legend"><strong>LEYENDA</strong><div class="legend-item"><span class="legend-dot amber"></span>Infraestructura / vigilancia</div><div class="legend-item"><span class="legend-dot red"></span>Riesgo ambiental crítico</div><div class="legend-item"><span class="legend-dot blue"></span>Actividad comunitaria</div></div>
+        </section>
+    </main>
+
+    {{ marcadores|json_script:"marcadores-data" }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const marcadores = JSON.parse(document.getElementById('marcadores-data').textContent);
+        const mapa = L.map('mapa',{zoomControl:false}).setView([-2.15,-76.0],10);
+        L.control.zoom({position:'topright'}).addTo(mapa);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'&copy; Esri &copy; OpenStreetMap contributors'}).addTo(mapa);
+
+        const colores={pendiente:'#f49b25',revision:'#f49b25',verificada:'#ef3f3f',atendida:'#2f73cf',descartada:'#8da39a'};
+        const grupo=[];
+        marcadores.forEach(alerta=>{const color=colores[alerta.estado.toLowerCase()]||'#ef3f3f';const icono=L.divIcon({className:'',html:`<div style="width:18px;height:18px;border:3px solid white;border-radius:50%;background:${color};box-shadow:0 3px 8px rgba(0,0,0,.25)"></div>`,iconSize:[18,18],iconAnchor:[9,9]});const marcador=L.marker([alerta.latitud,alerta.longitud],{icon:icono}).addTo(mapa);marcador.bindPopup(`<strong>${alerta.codigo}</strong><br><b>${alerta.tipo}</b><br>${alerta.comunidad}<br><span>${alerta.estado}</span>`);grupo.push(marcador)});
+        if(grupo.length>1) mapa.fitBounds(L.featureGroup(grupo).getBounds(),{padding:[70,70]});
+
+        document.getElementById('ubicacionActual').addEventListener('click',()=>{navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{const pos=[p.coords.latitude,p.coords.longitude];mapa.setView(pos,13);L.circleMarker(pos,{radius:8,fillColor:'#2f73cf',fillOpacity:1,color:'white',weight:3}).addTo(mapa).bindPopup('Tu ubicación actual').openPopup()})});
+
+        const buscador=document.getElementById('buscarMapa');
+        buscador.addEventListener('input',function(){const texto=this.value.trim().toLowerCase();if(!texto)return;if(grupo.length){for(let i=0;i<marcadores.length;i++){const dato=marcadores[i];const coincidencia=[dato.codigo,dato.tipo,dato.comunidad,dato.descripcion].join(' ').toLowerCase();if(coincidencia.includes(texto)){grupo[i].openPopup();mapa.setView([dato.latitud,dato.longitud],13);break}}}});
+    </script>
+</body>
+</html>

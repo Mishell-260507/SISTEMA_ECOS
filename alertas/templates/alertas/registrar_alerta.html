@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if editando %}Editar{% else %}Registrar{% endif %} alerta | ECOS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef3ef;
+            color: #26352d;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #174c38, #26704f);
+            color: white;
+            padding: 24px 7%;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .header p {
+            margin: 7px 0 0;
+            color: #d5e6dc;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 8px 28px rgba(23, 76, 56, .10);
+            overflow: hidden;
+        }
+
+        .card-heading {
+            padding: 24px 30px;
+            border-bottom: 1px solid #edf1ee;
+        }
+
+        .card-heading h2 {
+            margin: 0 0 7px;
+            color: #174c38;
+        }
+
+        .description {
+            margin: 0;
+            color: #718078;
+        }
+
+        .progreso {
+            height: 5px;
+            background: #edf2ee;
+        }
+
+        .progreso div {
+            height: 100%;
+            width: 100%;
+            background: #3c9a70;
+        }
+
+        .mensaje {
+            margin: 20px 30px 0;
+            padding: 13px 15px;
+            border-radius: 8px;
+        }
+
+        .mensaje.success {
+            background: #e3f5e9;
+            color: #176343;
+        }
+
+        .mensaje.error {
+            background: #fde8e7;
+            color: #a12622;
+        }
+
+        form {
+            padding: 28px 30px 30px;
+        }
+
+        .seccion {
+            margin-bottom: 28px;
+        }
+
+        .titulo-seccion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 18px;
+            color: #174c38;
+            font-size: 17px;
+        }
+
+        .numero {
+            width: 30px;
+            height: 30px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #174c38;
+            color: white;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+            color: #355143;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cfdad3;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #23845c;
+            box-shadow: 0 0 0 3px rgba(35, 132, 92, .10);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .ayuda {
+            color: #7a8880;
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .errorlist {
+            margin: 0;
+            padding: 7px 9px;
+            border-radius: 6px;
+            background: #fde8e7;
+            color: #a12622;
+            font-size: 12px;
+            list-style: none;
+        }
+
+        .gps {
+            display: flex;
+            gap: 8px;
+        }
+
+        .gps button {
+            flex: 0 0 auto;
+        }
+
+        .gps input {
+            min-width: 0;
+        }
+
+        .estado-gps {
+            min-height: 18px;
+            color: #607168;
+            font-size: 12px;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+            padding-top: 22px;
+            border-top: 1px solid #edf1ee;
+        }
+
+        .acciones-derecha {
+            display: flex;
+            gap: 10px;
+        }
+
+        button,
+        .volver {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #176343;
+            color: white;
+        }
+
+        .volver {
+            background: #edf4ef;
+            color: #174c38;
+        }
+
+        button:hover {
+            background: #104b32;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .acciones {
+                align-items: stretch;
+                flex-direction: column-reverse;
+            }
+
+            .acciones-derecha {
+                width: 100%;
+            }
+
+            .acciones-derecha button,
+            .acciones-derecha .volver {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include "dashboard/partials/menu.html" %}
+    <header class="ecos-header header">
+        <h1>ECOS | Gestión Territorial</h1>
+        <p>Registro profesional de incidentes y alertas comunitarias</p>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <div class="card-heading">
+                <h2>{% if editando %}Editar alerta territorial{% else %}Registrar nueva alerta{% endif %}</h2>
+                <p class="description">Registre hechos verificables, ubicación, nivel de seguimiento y fuente de información.
+                </p>
+            </div>
+            <div class="progreso">
+                <div></div>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="mensaje {{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <section class="seccion">
+                    <h3 class="titulo-seccion"><span class="numero">1</span> Datos básicos</h3>
+                    <div class="form-grid">
+                        {% for campo in formulario %}
+                        {% if campo.name == 'codigo' or campo.name == 'tipo' or campo.name == 'fecha_reporte' or campo.name == 'fecha_ocurrencia' or campo.name == 'momento_ocurrencia' or campo.name == 'fuente' or campo.name == 'estado' %}
+                        <div class="field {% if campo.name == 'descripcion' %}full{% endif %}">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                            {{ campo }}
+                            {% if campo.help_text %}<span class="ayuda">{{ campo.help_text }}</span>{% endif %}
+                            {% if campo.errors %}{{ campo.errors }}{% endif %}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="seccion">
+                    <h3 class="titulo-seccion"><span class="numero">2</span> Reportante y consentimiento</h3>
+                    <div class="form-grid">
+                        {% for campo in formulario %}
+                        {% if campo.name == 'nombre_reportante' or campo.name == 'numero_contacto' or campo.name == 'autoriza_identificacion' or campo.name == 'lengua' or campo.name == 'consentimiento' %}
+                        <div class="field">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                            {{ campo }}
+                            {% if campo.help_text %}<span class="ayuda">{{ campo.help_text }}</span>{% endif %}
+                            {% if campo.errors %}{{ campo.errors }}{% endif %}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="seccion">
+                    <h3 class="titulo-seccion"><span class="numero">3</span> Ubicación territorial</h3>
+                    <div class="form-grid">
+                        {% for campo in formulario %}
+                        {% if campo.name == 'comunidad_relacionada' or campo.name == 'territorio' or campo.name == 'provincia' or campo.name == 'distrito' or campo.name == 'referencia' or campo.name == 'latitud' or campo.name == 'longitud' %}
+                        <div class="field {% if campo.name == 'referencia' or campo.name == 'comunidad_relacionada' %}full{% endif %}">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                            {{ campo }}
+                            {% if campo.help_text %}<span class="ayuda">{{ campo.help_text }}</span>{% endif %}
+                            {% if campo.errors %}{{ campo.errors }}{% endif %}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                        <div class="field full">
+                            <label>Ubicación GPS del dispositivo</label>
+                            <button type="button" id="usarGPS">Usar mi ubicación GPS</button>
+                            <span class="estado-gps" id="estadoGPS">Permite obtener las coordenadas reales del lugar.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="seccion">
+                    <h3 class="titulo-seccion"><span class="numero">4</span> Descripción e impacto</h3>
+                    <div class="form-grid">
+                        {% for campo in formulario %}
+                        {% if campo.name == 'descripcion' or campo.name == 'personas_afectadas' or campo.name == 'familias_afectadas' or campo.name == 'grupos_afectados' or campo.name == 'riesgo_para_comunidad' or campo.name == 'recursos_afectados' or campo.name == 'hay_riesgo_sanitario' or campo.name == 'danos_detectados' %}
+                        <div class="field {% if campo.name == 'descripcion' or campo.name == 'recursos_afectados' or campo.name == 'danos_detectados' %}full{% endif %}">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                            {{ campo }}
+                            {% if campo.help_text %}<span class="ayuda">{{ campo.help_text }}</span>{% endif %}
+                            {% if campo.errors %}{{ campo.errors }}{% endif %}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
+
+                <section class="seccion">
+                    <h3 class="titulo-seccion"><span class="numero">5</span> Respuesta comunitaria y evidencia</h3>
+                    <div class="form-grid">
+                        {% for campo in formulario %}
+                        {% if campo.name == 'acciones_tomadas' or campo.name == 'autoridad_consultada' or campo.name == 'requiere_apoyo' or campo.name == 'tipo_apoyo' or campo.name == 'evidencia_documental' or campo.name == 'evidencia_archivo' or campo.name == 'observaciones_comunitarias' %}
+                        <div class="field {% if campo.name == 'acciones_tomadas' or campo.name == 'tipo_apoyo' or campo.name == 'observaciones_comunitarias' %}full{% endif %}">
+                            <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                            {{ campo }}
+                            {% if campo.help_text %}<span class="ayuda">{{ campo.help_text }}</span>{% endif %}
+                            {% if campo.errors %}{{ campo.errors }}{% endif %}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if editando and formulario.instance.evidencia_archivo %}
+                        <div class="field full">
+                            <label>Evidencia actual</label>
+                            <a href="{{ formulario.instance.evidencia_archivo.url }}" target="_blank" style="color:#176343;font-weight:bold;">Ver o descargar evidencia adjunta</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <div class="acciones">
+                    <a class="volver" href="{% url 'listar_alertas' %}">← Volver a alertas</a>
+                    <div class="acciones-derecha">
+                        <button type="submit">
+                            {% if editando %}Guardar cambios{% else %}Registrar alerta{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const botonGPS = document.getElementById('usarGPS');
+        const estadoGPS = document.getElementById('estadoGPS');
+
+        botonGPS.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                estadoGPS.textContent = 'Este navegador no permite geolocalización.';
+                return;
+            }
+
+            estadoGPS.textContent = 'Obteniendo ubicación...';
+            navigator.geolocation.getCurrentPosition(function (posicion) {
+                const latitud = document.querySelector('[name="latitud"]');
+                const longitud = document.querySelector('[name="longitud"]');
+                latitud.value = posicion.coords.latitude.toFixed(7);
+                longitud.value = posicion.coords.longitude.toFixed(7);
+                estadoGPS.textContent = 'Ubicación obtenida con precisión aproximada.';
+            }, function (error) {
+                estadoGPS.textContent = 'No fue posible obtener la ubicación. Verifique los permisos GPS.';
+            }, {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 60000
+            });
+        });
+    </script>
+</body>
+
+</html>

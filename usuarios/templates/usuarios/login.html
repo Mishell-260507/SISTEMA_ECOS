@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | ECOS</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 1fr) minmax(420px, .85fr); font-family: "Segoe UI", Arial, sans-serif; background: #f2f6f3; color: #26352d; }
+        .brand-panel { display: flex; flex-direction: column; justify-content: space-between; padding: 55px 8%; background: radial-gradient(circle at 15% 20%, rgba(255,255,255,.12), transparent 24%), linear-gradient(145deg,#12372a,#1f6248); color: white; }
+        .brand { display:flex; align-items:center; gap:14px; }
+        .mark { width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);font-size:30px; }
+        .brand h1 { margin:0;font-size:32px; }
+        .brand p { margin:4px 0 0;color:#c9ddd2;letter-spacing:1.3px;font-size:11px; }
+        .brand-copy { max-width:620px; }
+        .brand-copy h2 { max-width:520px;font-size:38px;line-height:1.15;margin:0 0 18px; }
+        .brand-copy p { max-width:520px;color:#d3e4da;line-height:1.7; }
+        .auth { display:grid;place-items:center;padding:32px; }
+        .card { width:min(430px,100%); }
+        .card h2 { margin:0 0 8px;color:#174c38;font-size:30px; }
+        .subtitle { margin:0 0 24px;color:#77857d; }
+        form p { display:flex;flex-direction:column;gap:8px;margin:0 0 16px; }
+        form label { font-size:13px;font-weight:700;color:#355143; }
+        input { width:100%;padding:13px 14px;border:1px solid #cfdad3;border-radius:9px;font-size:15px; }
+        input:focus { outline:none;border-color:#23845c;box-shadow:0 0 0 4px rgba(35,132,92,.10); }
+        button { width:100%;margin-top:8px;padding:14px;border:0;border-radius:9px;background:#176343;color:white;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(23,99,67,.16); }
+        .link { display:block;margin-top:18px;text-align:center;color:#176343;text-decoration:none;font-weight:700; }
+        .errorlist { color:#a12622;font-size:13px; }
+        @media (max-width:850px){ body{grid-template-columns:1fr}.brand-panel{display:none}.auth{min-height:100vh;padding:20px}.card{padding:28px;background:white;border-radius:14px;box-shadow:0 10px 30px rgba(25,73,54,.10)} }
+    </style>
+</head>
+<body>
+    <section class="brand-panel">
+        <div class="brand"><div class="mark">🌿</div><div><h1>ECOS</h1><p>GESTIÓN TERRITORIAL</p></div></div>
+        <div class="brand-copy"><h2>Información territorial para mejores decisiones.</h2><p>Gestione alertas, comunidades, evidencias y seguimiento territorial desde una sola plataforma.</p></div>
+    </section>
+    <main class="auth">
+        <div class="card">
+            <h2>Bienvenido</h2><p class="subtitle">Inicie sesión para continuar en ECOS.</p>
+            <form method="POST">{% csrf_token %}{{ formulario.as_p }}{% if form.errors %}<div class="errorlist">Usuario o contraseña incorrectos.</div>{% endif %}<button type="submit">Ingresar al sistema</button></form>
+            <a class="link" href="{% url 'registrar_usuario' %}">Crear una cuenta nueva</a>
+        </div>
+    </main>
+</body>
+</html>

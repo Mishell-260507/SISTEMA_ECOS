@@ -1,0 +1,43 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'dashboard/ecos.css' %}">
+<script>document.body.classList.add('ecos-page');</script>
+
+<style>
+    .ecos-mobile-toggle { display: none; }
+    @media (max-width: 900px) {
+        .ecos-mobile-toggle { display: grid; }
+    }
+</style>
+
+<button class="ecos-mobile-toggle" type="button" aria-label="Abrir menú" onclick="document.body.classList.toggle('ecos-menu-open')">☰</button>
+
+<aside class="ecos-sidebar">
+    <div class="ecos-brand-wrap">
+        <div class="ecos-brand-mark">🌿</div>
+        <div>
+            <div class="ecos-brand">ECOS</div>
+            <div class="ecos-subtitle">GESTIÓN TERRITORIAL</div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="ecos-menu-title">Menú principal</div>
+        <a href="{% url 'inicio' %}" {% if request.resolver_match.url_name == 'inicio' %}class="ecos-active"{% endif %}><span class="ecos-menu-icon">▦</span><span>Dashboard</span></a>
+        <a href="{% url 'listar_alertas' %}"><span class="ecos-menu-icon">◉</span><span>Alertas registradas</span></a>
+        <a href="{% url 'registrar_alerta' %}"><span class="ecos-menu-icon">＋</span><span>Registrar alerta</span></a>
+        <a href="{% url 'listar_comunidades' %}"><span class="ecos-menu-icon">◈</span><span>Comunidades</span></a>
+        <a href="{% url 'mapa' %}"><span class="ecos-menu-icon">⌖</span><span>Mapa territorial</span></a>
+        <a href="{% url 'importar_alertas' %}"><span class="ecos-menu-icon">⇧</span><span>Importar datos</span></a>
+
+        <div class="ecos-menu-title">Administración</div>
+        <a href="/admin/"><span class="ecos-menu-icon">⚙</span><span>Administración</span></a>
+    </nav>
+
+    {% if user.is_authenticated %}
+    <nav class="ecos-account">
+        <div class="ecos-menu-title">Cuenta</div>
+        <a href="{% url 'perfil' %}"><span class="ecos-menu-icon">👤</span><span>{{ user.username }}</span></a>
+        <a href="{% url 'cerrar_sesion' %}"><span class="ecos-menu-icon">↪</span><span>Cerrar sesión</span></a>
+    </nav>
+    {% endif %}
+</aside>
